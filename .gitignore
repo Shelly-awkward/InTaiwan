@@ -1,0 +1,5 @@
+flow_latest.*
+stock_latest.*
+stock_1*.xls
+stock_1*.xlsx
+__pycache__/

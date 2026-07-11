@@ -1,0 +1,433 @@
+<meta charset="utf-8">
+<title>來臺居留・定居統計 InTaiwan</title>
+<style>
+:root{
+  --page:#f7f7f4; --surface:#fcfcfb; --ink:#171712; --ink-2:#52514e; --muted:#898781;
+  --grid:#e7e6df; --baseline:#c3c2b7; --border:rgba(20,20,15,.10);
+  --accent:#1c5cab;
+  --s-ml:#2a78d6; --s-hm:#1baf7a; --s-nw:#eda100;
+  --s-hk:#4a3aa7; --s-mo:#eb6834;
+  --st-1:#86b6ef; --st-2:#2a78d6; --st-3:#0d366b;
+  --down:#b3402f; --up:#006300;
+  --tip-bg:#fffffe; --tip-border:rgba(20,20,15,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f4f4ef; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --accent:#6da7ec;
+    --s-ml:#3987e5; --s-hm:#199e70; --s-nw:#c98500;
+    --s-hk:#9085e9; --s-mo:#d95926;
+    --st-1:#9ec5f4; --st-2:#3987e5; --st-3:#184f95;
+    --down:#e66767; --up:#0ca30c;
+    --tip-bg:#242423; --tip-border:rgba(255,255,255,.18);
+  }
+}
+:root[data-theme="light"]{
+  --page:#f7f7f4; --surface:#fcfcfb; --ink:#171712; --ink-2:#52514e; --muted:#898781;
+  --grid:#e7e6df; --baseline:#c3c2b7; --border:rgba(20,20,15,.10);
+  --accent:#1c5cab;
+  --s-ml:#2a78d6; --s-hm:#1baf7a; --s-nw:#eda100;
+  --s-hk:#4a3aa7; --s-mo:#eb6834;
+  --st-1:#86b6ef; --st-2:#2a78d6; --st-3:#0d366b;
+  --down:#b3402f; --up:#006300;
+  --tip-bg:#fffffe; --tip-border:rgba(20,20,15,.16);
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#f4f4ef; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+  --accent:#6da7ec;
+  --s-ml:#3987e5; --s-hm:#199e70; --s-nw:#c98500;
+  --s-hk:#9085e9; --s-mo:#d95926;
+  --st-1:#9ec5f4; --st-2:#3987e5; --st-3:#184f95;
+  --down:#e66767; --up:#0ca30c;
+  --tip-bg:#242423; --tip-border:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 72px}
+header .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(22px,3.4vw,30px);line-height:1.35;margin:0 0 10px;text-wrap:balance;font-weight:800}
+.sub{color:var(--ink-2);font-size:14px;max-width:64ch;margin:0}
+.sub b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:30px 0 8px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px 14px}
+.tile .g{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.tile .g .dot{width:9px;height:9px;border-radius:3px;flex:none}
+.tile .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px;gap:8px}
+.tile .lab{font-size:12px;color:var(--muted)}
+.tile .val{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.tile .val small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.tile .d{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.d.down{color:var(--down)} .d.up{color:var(--up)}
+section{margin-top:44px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+h2{font-size:18px;margin:0;font-weight:800}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:6px}
+.sec-d{font-size:13px;color:var(--ink-2);margin:2px 0 14px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 18px 10px;position:relative}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 6px 2px}
+.legend .it{display:flex;align-items:center;gap:6px}
+.legend .sw{width:14px;height:4px;border-radius:2px;flex:none}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--tip-bg);border:1px solid var(--tip-border);
+  border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.13);
+  white-space:nowrap;display:none;z-index:5}
+.tip .t{font-weight:700;margin-bottom:3px}
+.tip .r{display:flex;align-items:center;gap:6px}
+.tip .r .dot{width:8px;height:8px;border-radius:2px;flex:none}
+.tip .r b{margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;
+  padding:6px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+.panel-t{font-size:13.5px;font-weight:700;margin:0 0 6px 2px;color:var(--ink)}
+.findings{display:grid;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.f{padding:16px 20px;border-top:1px solid var(--border)}
+.f:first-child{border-top:0}
+.f h3{margin:0 0 4px;font-size:14.5px;font-weight:800}
+.f h3 .yr{color:var(--accent);font-variant-numeric:tabular-nums}
+.f p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:78ch}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+th,td{padding:7px 14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--ink-2);font-weight:700;border-bottom:1px solid var(--baseline);font-size:12px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+tbody tr{border-bottom:1px solid var(--grid)}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+td.pk{font-weight:800}
+footer{margin-top:40px;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer a{color:var(--accent)}
+.annot text{font-size:11px;fill:var(--muted)}
+.annot line{stroke:var(--baseline);stroke-dasharray:3 3}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">內政部移民署 · 業務統計 · 每月自動更新</div>
+  <h1>大陸地區人民、港澳居民、無戶籍國民<br>來臺居留・定居人數統計（民國 95 年 – <span class="dyn-latest">…</span>）</h1>
+  <p class="sub">三類人士取得<b>居留許可</b>與<b>定居許可</b>的逐年、逐月人數變化，以及大陸（含港澳）配偶的<b>累計存量</b>。相關年度的重要政策變化整理於「關鍵轉折與政策背景」一節。</p>
+  <p class="note">官方於 95–104 年僅發布年度數字，105 年 1 月起有逐月統計。目前資料更新至 <span class="dyn-latest">…</span>；本頁由 GitHub Actions 每月 25 日自動抓取最新資料重建。</p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+<p class="note" style="margin-top:6px" id="tiles-note"></p>
+
+<section>
+  <div class="sec-h"><h2><span class="n">01</span>居留許可 · 年度趨勢</h2></div>
+  <p class="sec-d">大陸地區人民曾是最大來源（98 年高峰 32,561 人），109 年起被港澳居民超越；港澳居留在 109–110 年達 1.2 萬人後回落。</p>
+  <div class="card"><div id="c-res"></div></div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">02</span>定居許可 · 年度趨勢</h2></div>
+  <p class="sec-d">定居＝取得在臺戶籍。無戶籍國民（海外僑民）長年是定居最大宗；大陸地區人民於 98 年修法當年出現單一高峰後回落（政策內容見第 06 節）。</p>
+  <div class="card"><div id="c-set"></div></div>
+</section>
+
+<section>
+  <div class="sec-h">
+    <h2><span class="n">03</span>逐月走勢（105 年 1 月 – <span class="dyn-latest">…</span>）</h2>
+    <div class="seg" role="group" aria-label="切換指標">
+      <button id="btn-res" aria-pressed="true">居留許可</button>
+      <button id="btn-set" aria-pressed="false">定居許可</button>
+    </div>
+  </div>
+  <p class="sec-d">逐月資料自 105 年起發布。109 年上半年起各類申請隨邊境管制驟減，112 年初恢復常態往來後大陸居留明顯回升。</p>
+  <div class="card"><div id="c-mon"></div></div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">04</span>香港 vs 澳門（105 年起分列）</h2></div>
+  <p class="sec-d">「港澳」合計數字的變動主要來自香港：108 年下半年起香港居留申請倍增，澳門同期大致持平。</p>
+  <div class="grid2">
+    <div class="card"><p class="panel-t">居留許可</p><div id="c-hk-res"></div></div>
+    <div class="card"><p class="panel-t">定居許可</p><div id="c-hk-set"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">05</span>存量：目前有多少大陸地區人民在臺灣？</h2></div>
+  <p class="sec-d">前四節為「每年新增」的流量；本節改看「累計存量」。依現行法制，大陸地區人民不在開放來臺就業（移工）之列，長期居住的主要法定管道為婚姻依親，故以移民署「大陸（含港澳）配偶人數按證件分」統計（自 76 年 1 月起累計、按現持證件分類）呈現。</p>
+  <div class="tiles" id="stock-tiles" style="margin-top:16px"></div>
+  <p class="note" style="margin-bottom:14px">「團聚」為入出境許可證階段（可入出境探親，未必常住）；「居留中」持依親／長期居留證、可合法工作；「已定居」領定居證入籍設戶籍，法律上為我國國民。統計截至 <span class="dyn-stock-latest">…</span>。</p>
+  <div class="card"><p class="panel-t">陸配三階段存量走勢（105 年底 – <span class="dyn-stock-latest">…</span>）</p><div id="c-stock"></div></div>
+  <p class="sec-d" style="margin-top:14px" id="stock-narrative"></p>
+  <p class="note">本表僅涵蓋配偶體系；陸生（112 學年起無新招學位生）與專業／商務居留規模較小，未計入。港澳配偶累計另有 <span id="hm-stock">…</span> 人。</p>
+  <div class="tbl-wrap" style="margin-top:14px">
+    <table id="tbl-stock">
+      <thead><tr><th>時點</th><th>團聚階段</th><th>居留中</th><th>已定居（累計）</th><th>累計總數</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">06</span>關鍵轉折與政策背景</h2></div>
+  <div class="findings">
+    <div class="f"><h3><span class="yr">98 年 8 月</span>｜兩岸條例修正：身分證年限 8 年 → 6 年</h3>
+      <p>98 年修正《臺灣地區與大陸地區人民關係條例》，大陸配偶取得身分證的年限由 8 年縮短為 6 年，並放寬為依親居留期間即可工作。當年大陸地區人民定居許可達 28,189 人，約為前後年度（8 千人上下）的 3.5 倍；居留許可 32,561 人亦為本統計期間最高。</p></div>
+    <div class="f"><h3><span class="yr">108–110 年</span>｜香港情勢變化與來臺申請增加</h3>
+      <p>108 年香港爆發反送中運動，109 年 6 月《港區國安法》施行，同年 7 月我方成立「臺港服務交流辦公室」。香港居民居留許可由 107 年 4,148 人增至 109 年 10,813 人、110 年 11,173 人。111 年起申請案安全審查趨嚴、審理期拉長，核准數逐年回落，114 年為 4,920 人。同期澳門數字大致持平，顯示增幅幾乎全數來自香港。</p></div>
+    <div class="f"><h3><span class="yr">109–112 年</span>｜COVID-19 邊境管制與恢復往來</h3>
+      <p>109 年 2 月起兩岸航線大幅縮減、多數類別暫緩入境，大陸地區人民居留許可由 108 年 11,283 人降至 109–111 年的 5–6 千人。112 年恢復常態往來後回升至 16,034 人，其後兩年再度下行（114 年 8,358 人）。</p></div>
+    <div class="f"><h3><span class="yr">95→114 年</span>｜無戶籍國民長期縮減</h3>
+      <p>無戶籍國民（多為海外僑民）是唯一「定居多於居留」的類別，多數直接申請定居設籍。其規模長期萎縮：定居許可由 95 年 15,650 人降至 114 年 10,099 人，居留許可由 13,585 人降至 2,460 人。</p></div>
+    <div class="f"><h3><span class="yr">105→114 年</span>｜存量十年大致持平</h3>
+      <p>「居留中」的大陸配偶自 105 年底 105,332 人至 114 年底 107,917 人，十年變動不足 3%；累計總數增加約一成。持續上升者為「已定居」累計（121,490 → 146,883 人），該群體已取得戶籍、為我國國民。</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">07</span>年度資料表</h2></div>
+  <div class="tbl-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th>年度</th>
+        <th>大陸 居留</th><th>大陸 定居</th>
+        <th>港澳 居留</th><th>港澳 定居</th>
+        <th>無戶籍 居留</th><th>無戶籍 定居</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="tbl-note">粗體＝該欄二十年間最高值。</p>
+</section>
+
+<footer>
+  資料來源：內政部移民署「大陸地區人民、港澳居民、無戶籍國民來臺居留、定居人數統計表」、「外籍配偶人數與大陸（含港澳）配偶人數按證件分」，依政府資料開放授權條款（OGDL 1.0）利用。<br>
+  居留＝居留許可人數；定居＝定居許可人數（取得戶籍）。95–104 年港澳為合計數，105 年起香港、澳門分列。存量統計自 76 年 1 月起累計、按現持證件分類。<br>
+  本頁由 GitHub Actions 每月自動更新（<span id="built">…</span> 重建）。原始碼與整理後 CSV：<a href="https://github.com/Shelly-awkward/InTaiwan">github.com/Shelly-awkward/InTaiwan</a>
+</footer>
+</div>
+
+<script>
+const DATA = {"annual":[{"year":95,"ml_res":24228,"ml_set":8076,"hm_res":1682,"hm_set":481,"nw_res":13585,"nw_set":15650},{"year":96,"ml_res":21369,"ml_set":7997,"hm_res":1984,"hm_set":484,"nw_res":12283,"nw_set":17477},{"year":97,"ml_res":20404,"ml_set":8109,"hm_res":2421,"hm_set":519,"nw_res":14964,"nw_set":16555},{"year":98,"ml_res":32561,"ml_set":28189,"hm_res":3109,"hm_set":568,"nw_res":12283,"nw_set":20463},{"year":99,"ml_res":27781,"ml_set":13499,"hm_res":2736,"hm_set":498,"nw_res":10820,"nw_set":17048},{"year":100,"ml_res":19849,"ml_set":9794,"hm_res":2447,"hm_set":504,"nw_res":6986,"nw_set":15298},{"year":101,"ml_res":17178,"ml_set":8763,"hm_res":3169,"hm_set":643,"nw_res":7229,"nw_set":14372},{"year":102,"ml_res":16334,"ml_set":8549,"hm_res":4574,"hm_set":575,"nw_res":6043,"nw_set":13413},{"year":103,"ml_res":17213,"ml_set":7012,"hm_res":7506,"hm_set":697,"nw_res":5470,"nw_set":11369},{"year":104,"ml_res":15581,"ml_set":6460,"hm_res":6339,"hm_set":891,"nw_res":4725,"nw_set":10924}],"annual_new":[{"year":105,"ml_res":14857,"ml_set":8212,"hm_res":5829,"hm_set":1273,"hk_res":4057,"hk_set":1086,"mo_res":1772,"mo_set":187,"nw_res":4366,"nw_set":9587},{"year":106,"ml_res":12953,"ml_set":6087,"hm_res":5431,"hm_set":1251,"hk_res":4015,"hk_set":1074,"mo_res":1416,"mo_set":177,"nw_res":6017,"nw_set":9437},{"year":107,"ml_res":11684,"ml_set":4884,"hm_res":5289,"hm_set":1267,"hk_res":4148,"hk_set":1090,"mo_res":1141,"mo_set":177,"nw_res":4552,"nw_set":10830},{"year":108,"ml_res":11283,"ml_set":4399,"hm_res":6962,"hm_set":1667,"hk_res":5858,"hk_set":1474,"mo_res":1104,"mo_set":193,"nw_res":4352,"nw_set":10359},{"year":109,"ml_res":6055,"ml_set":2149,"hm_res":11815,"hm_set":1710,"hk_res":10813,"hk_set":1576,"mo_res":1002,"mo_set":134,"nw_res":4571,"nw_set":7309},{"year":110,"ml_res":5253,"ml_set":2169,"hm_res":12034,"hm_set":1776,"hk_res":11173,"hk_set":1685,"mo_res":861,"mo_set":91,"nw_res":4796,"nw_set":7110},{"year":111,"ml_res":5921,"ml_set":2487,"hm_res":9997,"hm_set":1420,"hk_res":8945,"hk_set":1296,"mo_res":1052,"mo_set":124,"nw_res":4478,"nw_set":10688},{"year":112,"ml_res":16034,"ml_set":5508,"hm_res":7848,"hm_set":1659,"hk_res":6626,"hk_set":1432,"mo_res":1222,"mo_set":227,"nw_res":4257,"nw_set":13138},{"year":113,"ml_res":11228,"ml_set":4457,"hm_res":6444,"hm_set":2024,"hk_res":5368,"hk_set":1880,"mo_res":1076,"mo_set":144,"nw_res":3377,"nw_set":11684},{"year":114,"ml_res":8358,"ml_set":3817,"hm_res":5826,"hm_set":1633,"hk_res":4920,"hk_set":1507,"mo_res":906,"mo_set":126,"nw_res":2460,"nw_set":10099},{"year":115,"ml_res":3312,"ml_set":1398,"hm_res":1661,"hm_set":487,"hk_res":1445,"hk_set":425,"mo_res":216,"mo_set":62,"nw_res":946,"nw_set":3514}],"monthly":[{"year":105,"month":1,"ml_res":1326,"ml_set":793,"hm_res":221,"hm_set":86,"hk_res":156,"hk_set":79,"mo_res":65,"mo_set":7,"nw_res":305,"nw_set":812},{"year":105,"month":2,"ml_res":1048,"ml_set":801,"hm_res":132,"hm_set":65,"hk_res":109,"hk_set":55,"mo_res":23,"mo_set":10,"nw_res":179,"nw_set":538},{"year":105,"month":3,"ml_res":1495,"ml_set":645,"hm_res":254,"hm_set":116,"hk_res":208,"hk_set":100,"mo_res":46,"mo_set":16,"nw_res":236,"nw_set":866},{"year":105,"month":4,"ml_res":1147,"ml_set":666,"hm_res":173,"hm_set":91,"hk_res":147,"hk_set":78,"mo_res":26,"mo_set":13,"nw_res":359,"nw_set":702},{"year":105,"month":5,"ml_res":1304,"ml_set":897,"hm_res":192,"hm_set":117,"hk_res":166,"hk_set":103,"mo_res":26,"mo_set":14,"nw_res":454,"nw_set":781},{"year":105,"month":6,"ml_res":1183,"ml_set":772,"hm_res":197,"hm_set":68,"hk_res":163,"hk_set":60,"mo_res":34,"mo_set":8,"nw_res":398,"nw_set":804},{"year":105,"month":7,"ml_res":1236,"ml_set":611,"hm_res":190,"hm_set":174,"hk_res":162,"hk_set":148,"mo_res":28,"mo_set":26,"nw_res":422,"nw_set":867},{"year":105,"month":8,"ml_res":1421,"ml_set":617,"hm_res":253,"hm_set":184,"hk_res":217,"hk_set":139,"mo_res":36,"mo_set":45,"nw_res":450,"nw_set":1047},{"year":105,"month":9,"ml_res":1073,"ml_set":547,"hm_res":1230,"hm_set":99,"hk_res":772,"hk_set":88,"mo_res":458,"mo_set":11,"nw_res":260,"nw_set":665},{"year":105,"month":10,"ml_res":1368,"ml_set":623,"hm_res":2116,"hm_set":78,"hk_res":1285,"hk_set":68,"mo_res":831,"mo_set":10,"nw_res":363,"nw_set":726},{"year":105,"month":11,"ml_res":1120,"ml_set":635,"hm_res":584,"hm_set":93,"hk_res":454,"hk_set":83,"mo_res":130,"mo_set":10,"nw_res":571,"nw_set":789},{"year":105,"month":12,"ml_res":1136,"ml_set":605,"hm_res":287,"hm_set":102,"hk_res":218,"hk_set":85,"mo_res":69,"mo_set":17,"nw_res":369,"nw_set":990},{"year":106,"month":1,"ml_res":919,"ml_set":125,"hm_res":209,"hm_set":77,"hk_res":172,"hk_set":68,"mo_res":37,"mo_set":9,"nw_res":192,"nw_set":797},{"year":106,"month":2,"ml_res":1173,"ml_set":421,"hm_res":139,"hm_set":79,"hk_res":112,"hk_set":73,"mo_res":27,"mo_set":6,"nw_res":267,"nw_set":645},{"year":106,"month":3,"ml_res":1283,"ml_set":795,"hm_res":296,"hm_set":126,"hk_res":244,"hk_set":109,"mo_res":52,"mo_set":17,"nw_res":650,"nw_set":731},{"year":106,"month":4,"ml_res":1002,"ml_set":591,"hm_res":227,"hm_set":86,"hk_res":187,"hk_set":78,"mo_res":40,"mo_set":8,"nw_res":449,"nw_set":614},{"year":106,"month":5,"ml_res":1045,"ml_set":721,"hm_res":183,"hm_set":87,"hk_res":161,"hk_set":78,"mo_res":22,"mo_set":9,"nw_res":590,"nw_set":798},{"year":106,"month":6,"ml_res":1141,"ml_set":601,"hm_res":216,"hm_set":92,"hk_res":185,"hk_set":80,"mo_res":31,"mo_set":12,"nw_res":747,"nw_set":952},{"year":106,"month":7,"ml_res":1052,"ml_set":517,"hm_res":217,"hm_set":162,"hk_res":181,"hk_set":125,"mo_res":36,"mo_set":37,"nw_res":554,"nw_set":827},{"year":106,"month":8,"ml_res":1255,"ml_set":461,"hm_res":308,"hm_set":165,"hk_res":259,"hk_set":136,"mo_res":49,"mo_set":29,"nw_res":565,"nw_set":820},{"year":106,"month":9,"ml_res":1044,"ml_set":481,"hm_res":1113,"hm_set":114,"hk_res":697,"hk_set":99,"mo_res":416,"mo_set":15,"nw_res":553,"nw_set":807},{"year":106,"month":10,"ml_res":1049,"ml_set":485,"hm_res":1794,"hm_set":79,"hk_res":1257,"hk_set":70,"mo_res":537,"mo_set":9,"nw_res":549,"nw_set":551},{"year":106,"month":11,"ml_res":1069,"ml_set":445,"hm_res":421,"hm_set":86,"hk_res":320,"hk_set":75,"mo_res":101,"mo_set":11,"nw_res":504,"nw_set":939},{"year":106,"month":12,"ml_res":921,"ml_set":444,"hm_res":308,"hm_set":98,"hk_res":240,"hk_set":83,"mo_res":68,"mo_set":15,"nw_res":397,"nw_set":956},{"year":107,"month":1,"ml_res":1039,"ml_set":486,"hm_res":294,"hm_set":90,"hk_res":229,"hk_set":77,"mo_res":65,"mo_set":13,"nw_res":411,"nw_set":734},{"year":107,"month":2,"ml_res":789,"ml_set":284,"hm_res":131,"hm_set":36,"hk_res":108,"hk_set":32,"mo_res":23,"mo_set":4,"nw_res":226,"nw_set":489},{"year":107,"month":3,"ml_res":1215,"ml_set":392,"hm_res":333,"hm_set":104,"hk_res":278,"hk_set":97,"mo_res":55,"mo_set":7,"nw_res":364,"nw_set":950},{"year":107,"month":4,"ml_res":871,"ml_set":463,"hm_res":211,"hm_set":99,"hk_res":187,"hk_set":85,"mo_res":24,"mo_set":14,"nw_res":311,"nw_set":962},{"year":107,"month":5,"ml_res":1058,"ml_set":560,"hm_res":228,"hm_set":125,"hk_res":197,"hk_set":108,"mo_res":31,"mo_set":17,"nw_res":402,"nw_set":861},{"year":107,"month":6,"ml_res":863,"ml_set":474,"hm_res":211,"hm_set":86,"hk_res":179,"hk_set":76,"mo_res":32,"mo_set":10,"nw_res":326,"nw_set":899},{"year":107,"month":7,"ml_res":960,"ml_set":444,"hm_res":253,"hm_set":187,"hk_res":227,"hk_set":158,"mo_res":26,"mo_set":29,"nw_res":412,"nw_set":1244},{"year":107,"month":8,"ml_res":1050,"ml_set":325,"hm_res":353,"hm_set":157,"hk_res":294,"hk_set":120,"mo_res":59,"mo_set":37,"nw_res":406,"nw_set":991},{"year":107,"month":9,"ml_res":878,"ml_set":366,"hm_res":1012,"hm_set":82,"hk_res":717,"hk_set":71,"mo_res":295,"mo_set":11,"nw_res":423,"nw_set":750},{"year":107,"month":10,"ml_res":1130,"ml_set":353,"hm_res":1591,"hm_set":98,"hk_res":1193,"hk_set":84,"mo_res":398,"mo_set":14,"nw_res":506,"nw_set":1092},{"year":107,"month":11,"ml_res":958,"ml_set":391,"hm_res":340,"hm_set":100,"hk_res":270,"hk_set":92,"mo_res":70,"mo_set":8,"nw_res":405,"nw_set":902},{"year":107,"month":12,"ml_res":873,"ml_set":346,"hm_res":332,"hm_set":103,"hk_res":269,"hk_set":90,"mo_res":63,"mo_set":13,"nw_res":360,"nw_set":956},{"year":108,"month":1,"ml_res":976,"ml_set":323,"hm_res":273,"hm_set":128,"hk_res":233,"hk_set":119,"mo_res":40,"mo_set":9,"nw_res":332,"nw_set":887},{"year":108,"month":2,"ml_res":781,"ml_set":208,"hm_res":185,"hm_set":77,"hk_res":162,"hk_set":64,"mo_res":23,"mo_set":13,"nw_res":240,"nw_set":729},{"year":108,"month":3,"ml_res":953,"ml_set":369,"hm_res":333,"hm_set":131,"hk_res":290,"hk_set":114,"mo_res":43,"mo_set":17,"nw_res":385,"nw_set":804},{"year":108,"month":4,"ml_res":1000,"ml_set":413,"hm_res":305,"hm_set":122,"hk_res":263,"hk_set":112,"mo_res":42,"mo_set":10,"nw_res":362,"nw_set":868},{"year":108,"month":5,"ml_res":963,"ml_set":502,"hm_res":279,"hm_set":117,"hk_res":249,"hk_set":104,"mo_res":30,"mo_set":13,"nw_res":370,"nw_set":757},{"year":108,"month":6,"ml_res":796,"ml_set":443,"hm_res":309,"hm_set":98,"hk_res":267,"hk_set":92,"mo_res":42,"mo_set":6,"nw_res":350,"nw_set":745},{"year":108,"month":7,"ml_res":998,"ml_set":418,"hm_res":420,"hm_set":185,"hk_res":371,"hk_set":154,"mo_res":49,"mo_set":31,"nw_res":389,"nw_set":1085},{"year":108,"month":8,"ml_res":1039,"ml_set":368,"hm_res":454,"hm_set":199,"hk_res":392,"hk_set":151,"mo_res":62,"mo_set":48,"nw_res":389,"nw_set":899},{"year":108,"month":9,"ml_res":864,"ml_set":332,"hm_res":1138,"hm_set":175,"hk_res":882,"hk_set":157,"mo_res":256,"mo_set":18,"nw_res":365,"nw_set":766},{"year":108,"month":10,"ml_res":1163,"ml_set":362,"hm_res":1569,"hm_set":128,"hk_res":1243,"hk_set":122,"mo_res":326,"mo_set":6,"nw_res":413,"nw_set":865},{"year":108,"month":11,"ml_res":840,"ml_set":291,"hm_res":689,"hm_set":129,"hk_res":609,"hk_set":121,"mo_res":80,"mo_set":8,"nw_res":393,"nw_set":876},{"year":108,"month":12,"ml_res":910,"ml_set":370,"hm_res":1008,"hm_set":178,"hk_res":897,"hk_set":164,"mo_res":111,"mo_set":14,"nw_res":364,"nw_set":1078},{"year":109,"month":1,"ml_res":788,"ml_set":272,"hm_res":653,"hm_set":110,"hk_res":613,"hk_set":97,"mo_res":40,"mo_set":13,"nw_res":288,"nw_set":771},{"year":109,"month":2,"ml_res":957,"ml_set":201,"hm_res":718,"hm_set":174,"hk_res":679,"hk_set":153,"mo_res":39,"mo_set":21,"nw_res":347,"nw_set":731},{"year":109,"month":3,"ml_res":541,"ml_set":110,"hm_res":707,"hm_set":132,"hk_res":665,"hk_set":119,"mo_res":42,"mo_set":13,"nw_res":362,"nw_set":617},{"year":109,"month":4,"ml_res":376,"ml_set":127,"hm_res":452,"hm_set":114,"hk_res":426,"hk_set":105,"mo_res":26,"mo_set":9,"nw_res":381,"nw_set":456},{"year":109,"month":5,"ml_res":360,"ml_set":152,"hm_res":411,"hm_set":125,"hk_res":381,"hk_set":114,"mo_res":30,"mo_set":11,"nw_res":381,"nw_set":457},{"year":109,"month":6,"ml_res":377,"ml_set":189,"hm_res":441,"hm_set":146,"hk_res":397,"hk_set":134,"mo_res":44,"mo_set":12,"nw_res":395,"nw_set":446},{"year":109,"month":7,"ml_res":479,"ml_set":182,"hm_res":753,"hm_set":188,"hk_res":715,"hk_set":177,"mo_res":38,"mo_set":11,"nw_res":446,"nw_set":612},{"year":109,"month":8,"ml_res":392,"ml_set":191,"hm_res":782,"hm_set":169,"hk_res":720,"hk_set":158,"mo_res":62,"mo_set":11,"nw_res":442,"nw_set":679},{"year":109,"month":9,"ml_res":346,"ml_set":46,"hm_res":986,"hm_set":93,"hk_res":904,"hk_set":87,"mo_res":82,"mo_set":6,"nw_res":375,"nw_set":690},{"year":109,"month":10,"ml_res":346,"ml_set":176,"hm_res":2263,"hm_set":132,"hk_res":1974,"hk_set":128,"mo_res":289,"mo_set":4,"nw_res":391,"nw_set":564},{"year":109,"month":11,"ml_res":440,"ml_set":300,"hm_res":2228,"hm_set":133,"hk_res":2027,"hk_set":125,"mo_res":201,"mo_set":8,"nw_res":301,"nw_set":637},{"year":109,"month":12,"ml_res":653,"ml_set":203,"hm_res":1421,"hm_set":194,"hk_res":1312,"hk_set":179,"mo_res":109,"mo_set":15,"nw_res":462,"nw_set":649},{"year":110,"month":1,"ml_res":527,"ml_set":150,"hm_res":977,"hm_set":187,"hk_res":913,"hk_set":175,"mo_res":64,"mo_set":12,"nw_res":443,"nw_set":709},{"year":110,"month":2,"ml_res":435,"ml_set":47,"hm_res":716,"hm_set":219,"hk_res":678,"hk_set":214,"mo_res":38,"mo_set":5,"nw_res":357,"nw_set":601},{"year":110,"month":3,"ml_res":557,"ml_set":161,"hm_res":893,"hm_set":192,"hk_res":850,"hk_set":181,"mo_res":43,"mo_set":11,"nw_res":405,"nw_set":679},{"year":110,"month":4,"ml_res":531,"ml_set":272,"hm_res":815,"hm_set":174,"hk_res":776,"hk_set":160,"mo_res":39,"mo_set":14,"nw_res":654,"nw_set":701},{"year":110,"month":5,"ml_res":457,"ml_set":42,"hm_res":810,"hm_set":118,"hk_res":766,"hk_set":107,"mo_res":44,"mo_set":11,"nw_res":418,"nw_set":494},{"year":110,"month":6,"ml_res":258,"ml_set":20,"hm_res":760,"hm_set":84,"hk_res":714,"hk_set":83,"mo_res":46,"mo_set":1,"nw_res":269,"nw_set":487},{"year":110,"month":7,"ml_res":263,"ml_set":175,"hm_res":818,"hm_set":117,"hk_res":785,"hk_set":114,"mo_res":33,"mo_set":3,"nw_res":333,"nw_set":470},{"year":110,"month":8,"ml_res":343,"ml_set":322,"hm_res":709,"hm_set":134,"hk_res":669,"hk_set":128,"mo_res":40,"mo_set":6,"nw_res":366,"nw_set":683},{"year":110,"month":9,"ml_res":428,"ml_set":318,"hm_res":649,"hm_set":142,"hk_res":603,"hk_set":136,"mo_res":46,"mo_set":6,"nw_res":402,"nw_set":546},{"year":110,"month":10,"ml_res":453,"ml_set":218,"hm_res":971,"hm_set":112,"hk_res":861,"hk_set":108,"mo_res":110,"mo_set":4,"nw_res":348,"nw_set":449},{"year":110,"month":11,"ml_res":511,"ml_set":214,"hm_res":2371,"hm_set":130,"hk_res":2157,"hk_set":121,"mo_res":214,"mo_set":9,"nw_res":422,"nw_set":622},{"year":110,"month":12,"ml_res":490,"ml_set":230,"hm_res":1545,"hm_set":167,"hk_res":1401,"hk_set":158,"mo_res":144,"mo_set":9,"nw_res":379,"nw_set":669},{"year":111,"month":1,"ml_res":502,"ml_set":224,"hm_res":837,"hm_set":177,"hk_res":761,"hk_set":167,"mo_res":76,"mo_set":10,"nw_res":435,"nw_set":707},{"year":111,"month":2,"ml_res":402,"ml_set":143,"hm_res":455,"hm_set":147,"hk_res":422,"hk_set":135,"mo_res":33,"mo_set":12,"nw_res":272,"nw_set":516},{"year":111,"month":3,"ml_res":564,"ml_set":192,"hm_res":733,"hm_set":177,"hk_res":686,"hk_set":168,"mo_res":47,"mo_set":9,"nw_res":412,"nw_set":747},{"year":111,"month":4,"ml_res":410,"ml_set":135,"hm_res":566,"hm_set":137,"hk_res":506,"hk_set":127,"mo_res":60,"mo_set":10,"nw_res":342,"nw_set":787},{"year":111,"month":5,"ml_res":381,"ml_set":109,"hm_res":607,"hm_set":148,"hk_res":565,"hk_set":134,"mo_res":42,"mo_set":14,"nw_res":376,"nw_set":748},{"year":111,"month":6,"ml_res":402,"ml_set":172,"hm_res":664,"hm_set":91,"hk_res":625,"hk_set":82,"mo_res":39,"mo_set":9,"nw_res":377,"nw_set":748},{"year":111,"month":7,"ml_res":455,"ml_set":284,"hm_res":649,"hm_set":93,"hk_res":578,"hk_set":79,"mo_res":71,"mo_set":14,"nw_res":393,"nw_set":957},{"year":111,"month":8,"ml_res":537,"ml_set":257,"hm_res":808,"hm_set":88,"hk_res":732,"hk_set":80,"mo_res":76,"mo_set":8,"nw_res":422,"nw_set":927},{"year":111,"month":9,"ml_res":521,"ml_set":70,"hm_res":1078,"hm_set":70,"hk_res":915,"hk_set":61,"mo_res":163,"mo_set":9,"nw_res":366,"nw_set":719},{"year":111,"month":10,"ml_res":530,"ml_set":386,"hm_res":1636,"hm_set":90,"hk_res":1421,"hk_set":84,"mo_res":215,"mo_set":6,"nw_res":345,"nw_set":708},{"year":111,"month":11,"ml_res":590,"ml_set":210,"hm_res":1107,"hm_set":83,"hk_res":985,"hk_set":75,"mo_res":122,"mo_set":8,"nw_res":363,"nw_set":1492},{"year":111,"month":12,"ml_res":627,"ml_set":305,"hm_res":857,"hm_set":119,"hk_res":749,"hk_set":104,"mo_res":108,"mo_set":15,"nw_res":375,"nw_set":1632},{"year":112,"month":1,"ml_res":851,"ml_set":110,"hm_res":399,"hm_set":84,"hk_res":357,"hk_set":71,"mo_res":42,"mo_set":13,"nw_res":212,"nw_set":930},{"year":112,"month":2,"ml_res":1112,"ml_set":269,"hm_res":548,"hm_set":105,"hk_res":485,"hk_set":90,"mo_res":63,"mo_set":15,"nw_res":280,"nw_set":1102},{"year":112,"month":3,"ml_res":1176,"ml_set":352,"hm_res":671,"hm_set":158,"hk_res":591,"hk_set":140,"mo_res":80,"mo_set":18,"nw_res":367,"nw_set":1491},{"year":112,"month":4,"ml_res":992,"ml_set":463,"hm_res":375,"hm_set":84,"hk_res":322,"hk_set":72,"mo_res":53,"mo_set":12,"nw_res":311,"nw_set":968},{"year":112,"month":5,"ml_res":1553,"ml_set":1024,"hm_res":555,"hm_set":99,"hk_res":487,"hk_set":87,"mo_res":68,"mo_set":12,"nw_res":477,"nw_set":1122},{"year":112,"month":6,"ml_res":1210,"ml_set":667,"hm_res":513,"hm_set":85,"hk_res":434,"hk_set":74,"mo_res":79,"mo_set":11,"nw_res":480,"nw_set":1172},{"year":112,"month":7,"ml_res":2089,"ml_set":543,"hm_res":696,"hm_set":192,"hk_res":596,"hk_set":141,"mo_res":100,"mo_set":51,"nw_res":406,"nw_set":1400},{"year":112,"month":8,"ml_res":1927,"ml_set":462,"hm_res":719,"hm_set":161,"hk_res":608,"hk_set":120,"mo_res":111,"mo_set":41,"nw_res":427,"nw_set":1013},{"year":112,"month":9,"ml_res":1351,"ml_set":419,"hm_res":1117,"hm_set":111,"hk_res":871,"hk_set":102,"mo_res":246,"mo_set":9,"nw_res":389,"nw_set":931},{"year":112,"month":10,"ml_res":1649,"ml_set":350,"hm_res":1065,"hm_set":126,"hk_res":876,"hk_set":114,"mo_res":189,"mo_set":12,"nw_res":316,"nw_set":883},{"year":112,"month":11,"ml_res":1101,"ml_set":477,"hm_res":659,"hm_set":155,"hk_res":560,"hk_set":141,"mo_res":99,"mo_set":14,"nw_res":281,"nw_set":935},{"year":112,"month":12,"ml_res":1023,"ml_set":372,"hm_res":531,"hm_set":299,"hk_res":439,"hk_set":280,"mo_res":92,"mo_set":19,"nw_res":311,"nw_set":1191},{"year":113,"month":1,"ml_res":1127,"ml_set":92,"hm_res":465,"hm_set":129,"hk_res":378,"hk_set":122,"mo_res":87,"mo_set":7,"nw_res":367,"nw_set":1014},{"year":113,"month":2,"ml_res":1255,"ml_set":272,"hm_res":319,"hm_set":140,"hk_res":282,"hk_set":137,"mo_res":37,"mo_set":3,"nw_res":164,"nw_set":769},{"year":113,"month":3,"ml_res":996,"ml_set":532,"hm_res":488,"hm_set":227,"hk_res":404,"hk_set":210,"mo_res":84,"mo_set":17,"nw_res":230,"nw_set":980},{"year":113,"month":4,"ml_res":960,"ml_set":108,"hm_res":417,"hm_set":158,"hk_res":350,"hk_set":145,"mo_res":67,"mo_set":13,"nw_res":254,"nw_set":887},{"year":113,"month":5,"ml_res":1015,"ml_set":485,"hm_res":407,"hm_set":234,"hk_res":346,"hk_set":214,"mo_res":61,"mo_set":20,"nw_res":291,"nw_set":1002},{"year":113,"month":6,"ml_res":747,"ml_set":555,"hm_res":447,"hm_set":178,"hk_res":388,"hk_set":171,"mo_res":59,"mo_set":7,"nw_res":274,"nw_set":1060},{"year":113,"month":7,"ml_res":949,"ml_set":732,"hm_res":621,"hm_set":175,"hk_res":535,"hk_set":164,"mo_res":86,"mo_set":11,"nw_res":371,"nw_set":1102},{"year":113,"month":8,"ml_res":984,"ml_set":133,"hm_res":617,"hm_set":188,"hk_res":532,"hk_set":173,"mo_res":85,"mo_set":15,"nw_res":358,"nw_set":1060},{"year":113,"month":9,"ml_res":773,"ml_set":303,"hm_res":796,"hm_set":166,"hk_res":625,"hk_set":155,"mo_res":171,"mo_set":11,"nw_res":290,"nw_set":854},{"year":113,"month":10,"ml_res":986,"ml_set":565,"hm_res":931,"hm_set":154,"hk_res":736,"hk_set":146,"mo_res":195,"mo_set":8,"nw_res":287,"nw_set":824},{"year":113,"month":11,"ml_res":669,"ml_set":315,"hm_res":490,"hm_set":156,"hk_res":416,"hk_set":142,"mo_res":74,"mo_set":14,"nw_res":262,"nw_set":970},{"year":113,"month":12,"ml_res":767,"ml_set":365,"hm_res":446,"hm_set":119,"hk_res":376,"hk_set":101,"mo_res":70,"mo_set":18,"nw_res":229,"nw_set":1162},{"year":114,"month":1,"ml_res":621,"ml_set":191,"hm_res":311,"hm_set":109,"hk_res":263,"hk_set":103,"mo_res":48,"mo_set":6,"nw_res":154,"nw_set":958},{"year":114,"month":2,"ml_res":915,"ml_set":266,"hm_res":380,"hm_set":155,"hk_res":332,"hk_set":140,"mo_res":48,"mo_set":15,"nw_res":178,"nw_set":961},{"year":114,"month":3,"ml_res":772,"ml_set":295,"hm_res":445,"hm_set":130,"hk_res":395,"hk_set":113,"mo_res":50,"mo_set":17,"nw_res":212,"nw_set":844},{"year":114,"month":4,"ml_res":682,"ml_set":375,"hm_res":377,"hm_set":123,"hk_res":331,"hk_set":116,"mo_res":46,"mo_set":7,"nw_res":274,"nw_set":920},{"year":114,"month":5,"ml_res":728,"ml_set":468,"hm_res":327,"hm_set":123,"hk_res":290,"hk_set":114,"mo_res":37,"mo_set":9,"nw_res":168,"nw_set":760},{"year":114,"month":6,"ml_res":600,"ml_set":124,"hm_res":408,"hm_set":146,"hk_res":360,"hk_set":136,"mo_res":48,"mo_set":10,"nw_res":236,"nw_set":787},{"year":114,"month":7,"ml_res":771,"ml_set":479,"hm_res":542,"hm_set":156,"hk_res":486,"hk_set":145,"mo_res":56,"mo_set":11,"nw_res":174,"nw_set":1028},{"year":114,"month":8,"ml_res":710,"ml_set":384,"hm_res":505,"hm_set":136,"hk_res":438,"hk_set":122,"mo_res":67,"mo_set":14,"nw_res":255,"nw_set":762},{"year":114,"month":9,"ml_res":720,"ml_set":306,"hm_res":901,"hm_set":155,"hk_res":703,"hk_set":148,"mo_res":198,"mo_set":7,"nw_res":215,"nw_set":686},{"year":114,"month":10,"ml_res":751,"ml_set":306,"hm_res":759,"hm_set":142,"hk_res":586,"hk_set":129,"mo_res":173,"mo_set":13,"nw_res":180,"nw_set":714},{"year":114,"month":11,"ml_res":541,"ml_set":301,"hm_res":460,"hm_set":120,"hk_res":387,"hk_set":112,"mo_res":73,"mo_set":8,"nw_res":211,"nw_set":769},{"year":114,"month":12,"ml_res":547,"ml_set":322,"hm_res":411,"hm_set":138,"hk_res":349,"hk_set":129,"mo_res":62,"mo_set":9,"nw_res":203,"nw_set":910},{"year":115,"month":1,"ml_res":655,"ml_set":438,"hm_res":327,"hm_set":65,"hk_res":287,"hk_set":52,"mo_res":40,"mo_set":13,"nw_res":238,"nw_set":735},{"year":115,"month":2,"ml_res":537,"ml_set":138,"hm_res":254,"hm_set":39,"hk_res":220,"hk_set":35,"mo_res":34,"mo_set":4,"nw_res":124,"nw_set":563},{"year":115,"month":3,"ml_res":847,"ml_set":331,"hm_res":422,"hm_set":170,"hk_res":365,"hk_set":151,"mo_res":57,"mo_set":19,"nw_res":169,"nw_set":854},{"year":115,"month":4,"ml_res":661,"ml_set":185,"hm_res":349,"hm_set":109,"hk_res":308,"hk_set":99,"mo_res":41,"mo_set":10,"nw_res":205,"nw_set":830},{"year":115,"month":5,"ml_res":612,"ml_set":306,"hm_res":309,"hm_set":104,"hk_res":265,"hk_set":88,"mo_res":44,"mo_set":16,"nw_res":210,"nw_set":532}],"stock":[{"ym":10512,"ml_total":335382,"ml_union":108560,"ml_dep":71362,"ml_long":33970,"ml_settle":121490,"hm_total":14927,"hm_resid":7309,"hm_settle":7618,"ml_resid":105332},{"ym":10612,"ml_total":337838,"ml_union":105355,"ml_dep":71394,"ml_long":35418,"ml_settle":125671,"hm_total":15846,"hm_resid":3287,"hm_settle":12559,"ml_resid":106812},{"ym":10712,"ml_total":342870,"ml_union":105154,"ml_dep":72535,"ml_long":36045,"ml_settle":129136,"hm_total":16591,"hm_resid":3632,"hm_settle":12959,"ml_resid":108580},{"ym":10812,"ml_total":349132,"ml_union":106896,"ml_dep":73505,"ml_long":36354,"ml_settle":132377,"hm_total":17582,"hm_resid":4075,"hm_settle":13507,"ml_resid":109859},{"ym":10912,"ml_total":350923,"ml_union":106772,"ml_dep":72971,"ml_long":37411,"ml_settle":133769,"hm_total":18934,"hm_resid":4746,"hm_settle":14188,"ml_resid":110382},{"ym":11012,"ml_total":351914,"ml_union":106573,"ml_dep":71858,"ml_long":38010,"ml_settle":135473,"hm_total":19908,"hm_resid":4919,"hm_settle":14989,"ml_resid":109868},{"ym":11112,"ml_total":355124,"ml_union":107995,"ml_dep":71387,"ml_long":38561,"ml_settle":137181,"hm_total":20785,"hm_resid":4967,"hm_settle":15818,"ml_resid":109948},{"ym":11212,"ml_total":361567,"ml_union":109332,"ml_dep":72633,"ml_long":38829,"ml_settle":140773,"hm_total":21874,"hm_resid":5413,"hm_settle":16461,"ml_resid":111462},{"ym":11312,"ml_total":366591,"ml_union":109405,"ml_dep":75120,"ml_long":38235,"ml_settle":143831,"hm_total":22824,"hm_resid":5866,"hm_settle":16958,"ml_resid":113355},{"ym":11412,"ml_total":367520,"ml_union":107917,"ml_dep":75694,"ml_long":37026,"ml_settle":146883,"hm_total":23606,"hm_resid":6092,"hm_settle":17514,"ml_resid":112720},{"ym":11505,"ml_total":369570,"ml_union":108196,"ml_dep":76843,"ml_long":36459,"ml_settle":148072,"hm_total":23868,"hm_resid":6096,"hm_settle":17772,"ml_resid":113302}],"built":"2026-07-11"};
+
+const fmt = n => n == null ? '–' : n.toLocaleString('en-US');
+
+/* ---------- 資料整備 ---------- */
+const annualAll = DATA.annual.concat(DATA.annual_new.map(a => ({
+  year:a.year, ml_res:a.ml_res, ml_set:a.ml_set, hm_res:a.hm_res, hm_set:a.hm_set, nw_res:a.nw_res, nw_set:a.nw_set
+})));
+const M = DATA.monthly;
+const LY = M[M.length-1].year, LM = M[M.length-1].month;   // 最新逐月資料
+const partial = LM < 12;
+const latestStr = `${LY} 年 ${LM} 月`;
+document.querySelectorAll('.dyn-latest').forEach(e=>e.textContent = latestStr);
+document.getElementById('built').textContent = DATA.built || '';
+
+/* ---------- 摘要卡 ---------- */
+(function(){
+  const keys=[['ml','--s-ml','大陸地區人民'],['hm','--s-hm','港澳居民'],['nw','--s-nw','無戶籍國民']];
+  const sum=(y,k)=>M.filter(r=>r.year===y&&r.month<=LM).reduce((s,r)=>s+r[k],0);
+  document.getElementById('tiles').innerHTML = keys.map(([k,cv,name])=>{
+    const rows=[['res','居留許可'],['set','定居許可']].map(([t,lab])=>{
+      const cur=sum(LY,k+'_'+t), prev=sum(LY-1,k+'_'+t);
+      const pct=(cur-prev)/prev*100;
+      const cls=pct<0?'down':'up', sign=pct<0?'▼':'▲';
+      return `<div class="row"><span class="lab">${lab}</span><span class="val">${fmt(cur)}<small>人</small></span>
+        <span class="d ${cls}">${sign} ${Math.abs(pct).toFixed(1)}%</span></div>`;
+    }).join('');
+    return `<div class="tile"><div class="g"><span class="dot" style="background:var(${cv})"></span>${name}</div>${rows}</div>`;
+  }).join('');
+  document.getElementById('tiles-note').textContent =
+    `${LY} 年 1–${LM} 月累計，與 ${LY-1} 年同期比較。`;
+})();
+
+/* ---------- 通用折線圖 ---------- */
+function lineChart(mount, cfg){
+  const el = document.getElementById(mount);
+  const W = cfg.w||960, H = cfg.h||360, P = {t:26,r:cfg.pr||78,b:34,l:56};
+  const n = cfg.labels.length;
+  const pw = W-P.l-P.r, ph = H-P.t-P.b;
+  const X = i => P.l + (n===1?pw/2:i*pw/(n-1));
+  let ymax = 0;
+  cfg.series.forEach(s=>s.values.forEach(v=>{ if(v!=null&&v>ymax) ymax=v; }));
+  const step = niceStep(ymax/4);
+  ymax = Math.ceil(ymax/step)*step;
+  const Y = v => P.t + ph*(1-v/ymax);
+
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.aria||''}">`;
+  for(let v=0; v<=ymax+1e-9; v+=step){
+    g += `<line x1="${P.l}" y1="${Y(v)}" x2="${W-P.r}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${yTick(v)}</text>`;
+  }
+  g += `<line x1="${P.l}" y1="${Y(0)}" x2="${W-P.r}" y2="${Y(0)}" stroke="var(--baseline)" stroke-width="1"/>`;
+  (cfg.xticks||cfg.labels.map((_,i)=>i)).forEach(i=>{
+    g += `<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${cfg.labels[i]}</text>`;
+  });
+  (cfg.annots||[]).forEach(a=>{
+    if(a.i<0) return;
+    g += `<g class="annot"><line x1="${X(a.i)}" y1="${P.t}" x2="${X(a.i)}" y2="${Y(0)}"/>`;
+    g += `<text x="${X(a.i)+5}" y="${P.t+11}">${a.label}</text></g>`;
+  });
+  cfg.series.forEach(s=>{
+    const pts = s.values.map((v,i)=>v==null?null:[X(i),Y(v)]);
+    let d='', dash='';
+    pts.forEach((p,i)=>{ if(!p) return; d += (d===''?'M':'L')+p[0].toFixed(1)+' '+p[1].toFixed(1); });
+    if(cfg.dashFrom!=null && cfg.dashFrom>=0){
+      const solid = pts.slice(0,cfg.dashFrom+1).filter(Boolean), dashed = pts.slice(cfg.dashFrom).filter(Boolean);
+      d = solid.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+      dash = dashed.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+    }
+    g += `<path d="${d}" fill="none" stroke="var(${s.cv})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(dash) g += `<path d="${dash}" fill="none" stroke="var(${s.cv})" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+    const li = lastIdx(s.values);
+    g += `<circle cx="${X(li)}" cy="${Y(s.values[li])}" r="3.5" fill="var(${s.cv})"/>`;
+    if(!cfg.noEndLabel){
+      g += `<text x="${X(li)+8}" y="${Y(s.values[li])+4}" font-size="11.5" font-weight="600" fill="var(--ink-2)">${s.name}</text>`;
+    }
+  });
+  g += `<line id="${mount}-vl" x1="0" y1="${P.t}" x2="0" y2="${Y(0)}" stroke="var(--baseline)" stroke-width="1" visibility="hidden"/>`;
+  cfg.series.forEach((s,si)=>{ g += `<circle id="${mount}-d${si}" r="4" fill="var(${s.cv})" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`; });
+  g += `<rect id="${mount}-ov" x="${P.l}" y="${P.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  g += `</svg>`;
+
+  el.classList.add('chart');
+  el.innerHTML = `<div class="legend">${cfg.series.map(s=>`<span class="it"><span class="sw" style="background:var(${s.cv})"></span>${s.name}</span>`).join('')}</div>${g}<div class="tip" id="${mount}-tip"></div>`;
+
+  const svg = el.querySelector('svg'), ov = el.querySelector(`#${CSS.escape(mount)}-ov`),
+        vl = el.querySelector(`#${CSS.escape(mount)}-vl`), tip = el.querySelector(`#${CSS.escape(mount)}-tip`);
+  function move(e){
+    const r = svg.getBoundingClientRect(), sx = W/r.width;
+    const mx = (e.clientX-r.left)*sx;
+    let i = Math.round((mx-P.l)/(pw/(n-1)));
+    i = Math.max(0, Math.min(n-1, i));
+    if(cfg.series.every(s=>s.values[i]==null)){ leave(); return; }
+    vl.setAttribute('x1',X(i)); vl.setAttribute('x2',X(i)); vl.setAttribute('visibility','visible');
+    cfg.series.forEach((s,si)=>{
+      const d = el.querySelector(`#${CSS.escape(mount)}-d${si}`);
+      if(s.values[i]==null){ d.setAttribute('visibility','hidden'); return; }
+      d.setAttribute('cx',X(i)); d.setAttribute('cy',Y(s.values[i])); d.setAttribute('visibility','visible');
+    });
+    tip.innerHTML = `<div class="t">${cfg.tipTitle(i)}</div>` + cfg.series.map(s=>
+      `<div class="r"><span class="dot" style="background:var(${s.cv})"></span>${s.name}<b>${fmt(s.values[i])}</b></div>`).join('');
+    tip.style.display='block';
+    const ew = el.getBoundingClientRect(), px = X(i)/sx;
+    const left = px + 14 + tip.offsetWidth > ew.width ? px - tip.offsetWidth - 14 : px + 14;
+    tip.style.left = left+'px';
+    tip.style.top = Math.max(28,(e.clientY-ew.top)-40)+'px';
+  }
+  function leave(){ vl.setAttribute('visibility','hidden'); tip.style.display='none';
+    cfg.series.forEach((s,si)=>el.querySelector(`#${CSS.escape(mount)}-d${si}`).setAttribute('visibility','hidden')); }
+  ov.addEventListener('pointermove',move);
+  ov.addEventListener('pointerleave',leave);
+}
+function lastIdx(a){ for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return 0; }
+function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(x))); const f=x/p;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function yTick(v){ return v>=10000 ? (v/10000)+'萬' : v.toLocaleString('en-US'); }
+
+/* ---------- 01/02 年度圖 ---------- */
+const yrs = annualAll.map(a=>a.year);
+const yrLabels = yrs.map(String);
+const yrTicks = yrs.map((y,i)=>y%5===0||y===yrs[yrs.length-1]?i:null).filter(v=>v!=null);
+const yrDash = partial ? yrs.indexOf(LY-1) : null;
+const yrTip = i => yrs[i]===LY && partial ? `${LY} 年（1–${LM} 月）` : yrs[i]+' 年';
+const SER = t => [
+  {name:'大陸地區人民', cv:'--s-ml', values:annualAll.map(a=>a['ml_'+t])},
+  {name:'港澳居民',     cv:'--s-hm', values:annualAll.map(a=>a['hm_'+t])},
+  {name:'無戶籍國民',   cv:'--s-nw', values:annualAll.map(a=>a['nw_'+t])},
+];
+lineChart('c-res',{labels:yrLabels,xticks:yrTicks,series:SER('res'),dashFrom:yrDash,
+  annots:[{i:yrs.indexOf(98),label:'98/8 修法(6年)'},{i:yrs.indexOf(109),label:'109 邊境管制'},{i:yrs.indexOf(112),label:'112 恢復往來'}],
+  tipTitle:yrTip, aria:'年度居留許可折線圖'});
+lineChart('c-set',{labels:yrLabels,xticks:yrTicks,series:SER('set'),dashFrom:yrDash,
+  annots:[{i:yrs.indexOf(98),label:'98/8 修法(6年)'},{i:yrs.indexOf(109),label:'109 邊境管制'}],
+  tipTitle:yrTip, aria:'年度定居許可折線圖'});
+
+/* ---------- 03 逐月圖 ---------- */
+const mTicks = M.map((r,i)=>r.month===1?i:null).filter(v=>v!=null);
+const mTickLabels = M.map(r=>r.month===1?String(r.year):'');
+function drawMonthly(t){
+  lineChart('c-mon',{
+    labels:M.map((r,i)=>mTickLabels[i]), xticks:mTicks,
+    series:[
+      {name:'大陸地區人民', cv:'--s-ml', values:M.map(r=>r['ml_'+t])},
+      {name:'港澳居民',     cv:'--s-hm', values:M.map(r=>r['hm_'+t])},
+      {name:'無戶籍國民',   cv:'--s-nw', values:M.map(r=>r['nw_'+t])},
+    ],
+    tipTitle:i=>M[i].year+' 年 '+M[i].month+' 月',
+    aria:'逐月'+(t==='res'?'居留':'定居')+'許可折線圖'});
+}
+drawMonthly('res');
+const bR=document.getElementById('btn-res'), bS=document.getElementById('btn-set');
+bR.onclick=()=>{ drawMonthly('res'); bR.setAttribute('aria-pressed','true'); bS.setAttribute('aria-pressed','false'); };
+bS.onclick=()=>{ drawMonthly('set'); bS.setAttribute('aria-pressed','true'); bR.setAttribute('aria-pressed','false'); };
+
+/* ---------- 04 香港 vs 澳門 ---------- */
+const AN = DATA.annual_new;
+const hkYrs = AN.map(a=>a.year);
+const hkTicks = hkYrs.map((y,i)=>i%2===0||y===hkYrs[hkYrs.length-1]?i:null).filter(v=>v!=null);
+['res','set'].forEach(t=>{
+  lineChart('c-hk-'+t,{w:480,h:280,pr:58,labels:hkYrs.map(String),xticks:hkTicks,
+    dashFrom:partial?hkYrs.indexOf(LY-1):null,
+    series:[
+      {name:'香港', cv:'--s-hk', values:AN.map(a=>a['hk_'+t])},
+      {name:'澳門', cv:'--s-mo', values:AN.map(a=>a['mo_'+t])},
+    ],
+    tipTitle:i=>hkYrs[i]===LY && partial ? `${LY} 年（1–${LM} 月）` : hkYrs[i]+' 年',
+    aria:'香港澳門年度'+(t==='res'?'居留':'定居')+'比較圖'});
+});
+
+/* ---------- 05 存量 ---------- */
+(function(){
+  const S = DATA.stock;
+  const latest = S[S.length-1], first = S[0];
+  const ymStr = r => { const y=Math.floor(r.ym/100), m=r.ym%100; return m===12 ? `${y} 年 12 月` : `${y} 年 ${m} 月`; };
+  document.querySelectorAll('.dyn-stock-latest').forEach(e=>e.textContent = ymStr(latest));
+  document.getElementById('hm-stock').textContent = fmt(latest.hm_total);
+
+  const tiles = [
+    ['累計陸配總數', latest.ml_total, '76 年 1 月起累計', '--st-2'],
+    ['已定居（入籍）', latest.ml_settle, '領定居證設戶籍，今為國民', '--st-3'],
+    ['居留中', latest.ml_resid, '持依親／長期居留證，可工作', '--st-2'],
+    ['團聚階段', latest.ml_union, '入出境許可證，未必常住', '--st-1'],
+  ];
+  document.getElementById('stock-tiles').innerHTML = tiles.map(([t,v,d,cv])=>
+    `<div class="tile"><div class="g"><span class="dot" style="background:var(${cv})"></span>${t}</div>
+     <div class="row"><span class="val">${fmt(v)}<small>人</small></span></div>
+     <div class="lab" style="margin-top:4px">${d}</div></div>`).join('');
+
+  const lab = S.map(r=>{ const y=Math.floor(r.ym/100), m=r.ym%100; return m===12?y+'年底':y+'/'+m; });
+  lineChart('c-stock',{labels:lab, pr:110,
+    series:[
+      {name:'已定居（累計）', cv:'--st-3', values:S.map(r=>r.ml_settle)},
+      {name:'居留中',         cv:'--st-2', values:S.map(r=>r.ml_resid)},
+      {name:'團聚階段',       cv:'--st-1', values:S.map(r=>r.ml_union)},
+    ],
+    tipTitle:i=>lab[i], aria:'陸配三階段存量折線圖'});
+
+  const pctT = ((latest.ml_total-first.ml_total)/first.ml_total*100).toFixed(0);
+  const pctR = ((latest.ml_resid-first.ml_resid)/first.ml_resid*100).toFixed(0);
+  document.getElementById('stock-narrative').innerHTML =
+    `<b>存量走勢：</b>「居留中」由 105 年底 ${fmt(first.ml_resid)} 人至 ${ymStr(latest)} ${fmt(latest.ml_resid)} 人（+${pctR}%），累計總數同期增加 ${pctT}%。`+
+    `持續上升的是「已定居」累計（${fmt(first.ml_settle)} → ${fmt(latest.ml_settle)} 人）；該群體已取得戶籍，統計上不再屬於居留人口。`+
+    `合計目前常住之大陸背景人口（居留中＋已定居）約 ${((latest.ml_resid+latest.ml_settle)/10000).toFixed(1)} 萬人。`;
+
+  document.querySelector('#tbl-stock tbody').innerHTML = S.map(r=>{
+    const y=Math.floor(r.ym/100), m=r.ym%100;
+    return `<tr><td>${m===12?y+'年底':y+'年'+m+'月'}</td><td>${fmt(r.ml_union)}</td><td>${fmt(r.ml_resid)}</td><td>${fmt(r.ml_settle)}</td><td>${fmt(r.ml_total)}</td></tr>`;
+  }).join('');
+})();
+
+/* ---------- 07 資料表 ---------- */
+(function(){
+  const cols=['ml_res','ml_set','hm_res','hm_set','nw_res','nw_set'];
+  const maxes={}; cols.forEach(c=>maxes[c]=Math.max(...annualAll.map(a=>a[c])));
+  document.querySelector('#tbl tbody').innerHTML = annualAll.map(a=>
+    `<tr><td>${a.year}${a.year===LY&&partial?` <span style="color:var(--muted)">(1–${LM}月)</span>`:''}</td>`+
+    cols.map(c=>`<td class="${a[c]===maxes[c]?'pk':''}">${fmt(a[c])}</td>`).join('')+'</tr>').join('');
+  if(partial) document.getElementById('tbl-note').textContent =
+    `粗體＝該欄本統計期間最高值。${LY} 年為 1–${LM} 月累計。`;
+})();
+</script>

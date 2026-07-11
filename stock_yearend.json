@@ -1,0 +1,122 @@
+[
+ {
+  "ym": 10512,
+  "ml_total": 335382,
+  "ml_union": 108560,
+  "ml_dep": 71362,
+  "ml_long": 33970,
+  "ml_settle": 121490,
+  "hm_total": 14927,
+  "hm_resid": 7309,
+  "hm_settle": 7618,
+  "ml_resid": 105332
+ },
+ {
+  "ym": 10612,
+  "ml_total": 337838,
+  "ml_union": 105355,
+  "ml_dep": 71394,
+  "ml_long": 35418,
+  "ml_settle": 125671,
+  "hm_total": 15846,
+  "hm_resid": 3287,
+  "hm_settle": 12559,
+  "ml_resid": 106812
+ },
+ {
+  "ym": 10712,
+  "ml_total": 342870,
+  "ml_union": 105154,
+  "ml_dep": 72535,
+  "ml_long": 36045,
+  "ml_settle": 129136,
+  "hm_total": 16591,
+  "hm_resid": 3632,
+  "hm_settle": 12959,
+  "ml_resid": 108580
+ },
+ {
+  "ym": 10812,
+  "ml_total": 349132,
+  "ml_union": 106896,
+  "ml_dep": 73505,
+  "ml_long": 36354,
+  "ml_settle": 132377,
+  "hm_total": 17582,
+  "hm_resid": 4075,
+  "hm_settle": 13507,
+  "ml_resid": 109859
+ },
+ {
+  "ym": 10912,
+  "ml_total": 350923,
+  "ml_union": 106772,
+  "ml_dep": 72971,
+  "ml_long": 37411,
+  "ml_settle": 133769,
+  "hm_total": 18934,
+  "hm_resid": 4746,
+  "hm_settle": 14188,
+  "ml_resid": 110382
+ },
+ {
+  "ym": 11012,
+  "ml_total": 351914,
+  "ml_union": 106573,
+  "ml_dep": 71858,
+  "ml_long": 38010,
+  "ml_settle": 135473,
+  "hm_total": 19908,
+  "hm_resid": 4919,
+  "hm_settle": 14989,
+  "ml_resid": 109868
+ },
+ {
+  "ym": 11112,
+  "ml_total": 355124,
+  "ml_union": 107995,
+  "ml_dep": 71387,
+  "ml_long": 38561,
+  "ml_settle": 137181,
+  "hm_total": 20785,
+  "hm_resid": 4967,
+  "hm_settle": 15818,
+  "ml_resid": 109948
+ },
+ {
+  "ym": 11212,
+  "ml_total": 361567,
+  "ml_union": 109332,
+  "ml_dep": 72633,
+  "ml_long": 38829,
+  "ml_settle": 140773,
+  "hm_total": 21874,
+  "hm_resid": 5413,
+  "hm_settle": 16461,
+  "ml_resid": 111462
+ },
+ {
+  "ym": 11312,
+  "ml_total": 366591,
+  "ml_union": 109405,
+  "ml_dep": 75120,
+  "ml_long": 38235,
+  "ml_settle": 143831,
+  "hm_total": 22824,
+  "hm_resid": 5866,
+  "hm_settle": 16958,
+  "ml_resid": 113355
+ },
+ {
+  "ym": 11412,
+  "ml_total": 367520,
+  "ml_union": 107917,
+  "ml_dep": 75694,
+  "ml_long": 37026,
+  "ml_settle": 146883,
+  "hm_total": 23606,
+  "hm_resid": 6092,
+  "hm_settle": 17514,
+  "ml_resid": 112720
+ }
+]

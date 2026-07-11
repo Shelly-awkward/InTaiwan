@@ -1,0 +1,433 @@
+<meta charset="utf-8">
+<title>來臺居留・定居統計 InTaiwan</title>
+<style>
+:root{
+  --page:#f7f7f4; --surface:#fcfcfb; --ink:#171712; --ink-2:#52514e; --muted:#898781;
+  --grid:#e7e6df; --baseline:#c3c2b7; --border:rgba(20,20,15,.10);
+  --accent:#1c5cab;
+  --s-ml:#2a78d6; --s-hm:#1baf7a; --s-nw:#eda100;
+  --s-hk:#4a3aa7; --s-mo:#eb6834;
+  --st-1:#86b6ef; --st-2:#2a78d6; --st-3:#0d366b;
+  --down:#b3402f; --up:#006300;
+  --tip-bg:#fffffe; --tip-border:rgba(20,20,15,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f4f4ef; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+    --accent:#6da7ec;
+    --s-ml:#3987e5; --s-hm:#199e70; --s-nw:#c98500;
+    --s-hk:#9085e9; --s-mo:#d95926;
+    --st-1:#9ec5f4; --st-2:#3987e5; --st-3:#184f95;
+    --down:#e66767; --up:#0ca30c;
+    --tip-bg:#242423; --tip-border:rgba(255,255,255,.18);
+  }
+}
+:root[data-theme="light"]{
+  --page:#f7f7f4; --surface:#fcfcfb; --ink:#171712; --ink-2:#52514e; --muted:#898781;
+  --grid:#e7e6df; --baseline:#c3c2b7; --border:rgba(20,20,15,.10);
+  --accent:#1c5cab;
+  --s-ml:#2a78d6; --s-hm:#1baf7a; --s-nw:#eda100;
+  --s-hk:#4a3aa7; --s-mo:#eb6834;
+  --st-1:#86b6ef; --st-2:#2a78d6; --st-3:#0d366b;
+  --down:#b3402f; --up:#006300;
+  --tip-bg:#fffffe; --tip-border:rgba(20,20,15,.16);
+}
+:root[data-theme="dark"]{
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#f4f4ef; --ink-2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+  --accent:#6da7ec;
+  --s-ml:#3987e5; --s-hm:#199e70; --s-nw:#c98500;
+  --s-hk:#9085e9; --s-mo:#d95926;
+  --st-1:#9ec5f4; --st-2:#3987e5; --st-3:#184f95;
+  --down:#e66767; --up:#0ca30c;
+  --tip-bg:#242423; --tip-border:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 20px 72px}
+header .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(22px,3.4vw,30px);line-height:1.35;margin:0 0 10px;text-wrap:balance;font-weight:800}
+.sub{color:var(--ink-2);font-size:14px;max-width:64ch;margin:0}
+.sub b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:30px 0 8px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px 14px}
+.tile .g{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.tile .g .dot{width:9px;height:9px;border-radius:3px;flex:none}
+.tile .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px;gap:8px}
+.tile .lab{font-size:12px;color:var(--muted)}
+.tile .val{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.tile .val small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+.tile .d{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.d.down{color:var(--down)} .d.up{color:var(--up)}
+section{margin-top:44px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+h2{font-size:18px;margin:0;font-weight:800}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:6px}
+.sec-d{font-size:13px;color:var(--ink-2);margin:2px 0 14px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 18px 10px;position:relative}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 0 6px 2px}
+.legend .it{display:flex;align-items:center;gap:6px}
+.legend .sw{width:14px;height:4px;border-radius:2px;flex:none}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--tip-bg);border:1px solid var(--tip-border);
+  border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.13);
+  white-space:nowrap;display:none;z-index:5}
+.tip .t{font-weight:700;margin-bottom:3px}
+.tip .r{display:flex;align-items:center;gap:6px}
+.tip .r .dot{width:8px;height:8px;border-radius:2px;flex:none}
+.tip .r b{margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;
+  padding:6px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+.panel-t{font-size:13.5px;font-weight:700;margin:0 0 6px 2px;color:var(--ink)}
+.findings{display:grid;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.f{padding:16px 20px;border-top:1px solid var(--border)}
+.f:first-child{border-top:0}
+.f h3{margin:0 0 4px;font-size:14.5px;font-weight:800}
+.f h3 .yr{color:var(--accent);font-variant-numeric:tabular-nums}
+.f p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:78ch}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+th,td{padding:7px 14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--ink-2);font-weight:700;border-bottom:1px solid var(--baseline);font-size:12px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+tbody tr{border-bottom:1px solid var(--grid)}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+td.pk{font-weight:800}
+footer{margin-top:40px;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer a{color:var(--accent)}
+.annot text{font-size:11px;fill:var(--muted)}
+.annot line{stroke:var(--baseline);stroke-dasharray:3 3}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">內政部移民署 · 業務統計 · 每月自動更新</div>
+  <h1>大陸地區人民、港澳居民、無戶籍國民<br>來臺居留・定居人數統計（民國 95 年 – <span class="dyn-latest">…</span>）</h1>
+  <p class="sub">三類人士取得<b>居留許可</b>與<b>定居許可</b>的逐年、逐月人數變化，以及大陸（含港澳）配偶的<b>累計存量</b>。相關年度的重要政策變化整理於「關鍵轉折與政策背景」一節。</p>
+  <p class="note">官方於 95–104 年僅發布年度數字，105 年 1 月起有逐月統計。目前資料更新至 <span class="dyn-latest">…</span>；本頁由 GitHub Actions 每月 25 日自動抓取最新資料重建。</p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+<p class="note" style="margin-top:6px" id="tiles-note"></p>
+
+<section>
+  <div class="sec-h"><h2><span class="n">01</span>居留許可 · 年度趨勢</h2></div>
+  <p class="sec-d">大陸地區人民曾是最大來源（98 年高峰 32,561 人），109 年起被港澳居民超越；港澳居留在 109–110 年達 1.2 萬人後回落。</p>
+  <div class="card"><div id="c-res"></div></div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">02</span>定居許可 · 年度趨勢</h2></div>
+  <p class="sec-d">定居＝取得在臺戶籍。無戶籍國民（海外僑民）長年是定居最大宗；大陸地區人民於 98 年修法當年出現單一高峰後回落（政策內容見第 06 節）。</p>
+  <div class="card"><div id="c-set"></div></div>
+</section>
+
+<section>
+  <div class="sec-h">
+    <h2><span class="n">03</span>逐月走勢（105 年 1 月 – <span class="dyn-latest">…</span>）</h2>
+    <div class="seg" role="group" aria-label="切換指標">
+      <button id="btn-res" aria-pressed="true">居留許可</button>
+      <button id="btn-set" aria-pressed="false">定居許可</button>
+    </div>
+  </div>
+  <p class="sec-d">逐月資料自 105 年起發布。109 年上半年起各類申請隨邊境管制驟減，112 年初恢復常態往來後大陸居留明顯回升。</p>
+  <div class="card"><div id="c-mon"></div></div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">04</span>香港 vs 澳門（105 年起分列）</h2></div>
+  <p class="sec-d">「港澳」合計數字的變動主要來自香港：108 年下半年起香港居留申請倍增，澳門同期大致持平。</p>
+  <div class="grid2">
+    <div class="card"><p class="panel-t">居留許可</p><div id="c-hk-res"></div></div>
+    <div class="card"><p class="panel-t">定居許可</p><div id="c-hk-set"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">05</span>存量：目前有多少大陸地區人民在臺灣？</h2></div>
+  <p class="sec-d">前四節為「每年新增」的流量；本節改看「累計存量」。依現行法制，大陸地區人民不在開放來臺就業（移工）之列，長期居住的主要法定管道為婚姻依親，故以移民署「大陸（含港澳）配偶人數按證件分」統計（自 76 年 1 月起累計、按現持證件分類）呈現。</p>
+  <div class="tiles" id="stock-tiles" style="margin-top:16px"></div>
+  <p class="note" style="margin-bottom:14px">「團聚」為入出境許可證階段（可入出境探親，未必常住）；「居留中」持依親／長期居留證、可合法工作；「已定居」領定居證入籍設戶籍，法律上為我國國民。統計截至 <span class="dyn-stock-latest">…</span>。</p>
+  <div class="card"><p class="panel-t">陸配三階段存量走勢（105 年底 – <span class="dyn-stock-latest">…</span>）</p><div id="c-stock"></div></div>
+  <p class="sec-d" style="margin-top:14px" id="stock-narrative"></p>
+  <p class="note">本表僅涵蓋配偶體系；陸生（112 學年起無新招學位生）與專業／商務居留規模較小，未計入。港澳配偶累計另有 <span id="hm-stock">…</span> 人。</p>
+  <div class="tbl-wrap" style="margin-top:14px">
+    <table id="tbl-stock">
+      <thead><tr><th>時點</th><th>團聚階段</th><th>居留中</th><th>已定居（累計）</th><th>累計總數</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">06</span>關鍵轉折與政策背景</h2></div>
+  <div class="findings">
+    <div class="f"><h3><span class="yr">98 年 8 月</span>｜兩岸條例修正：身分證年限 8 年 → 6 年</h3>
+      <p>98 年修正《臺灣地區與大陸地區人民關係條例》，大陸配偶取得身分證的年限由 8 年縮短為 6 年，並放寬為依親居留期間即可工作。當年大陸地區人民定居許可達 28,189 人，約為前後年度（8 千人上下）的 3.5 倍；居留許可 32,561 人亦為本統計期間最高。</p></div>
+    <div class="f"><h3><span class="yr">108–110 年</span>｜香港情勢變化與來臺申請增加</h3>
+      <p>108 年香港爆發反送中運動，109 年 6 月《港區國安法》施行，同年 7 月我方成立「臺港服務交流辦公室」。香港居民居留許可由 107 年 4,148 人增至 109 年 10,813 人、110 年 11,173 人。111 年起申請案安全審查趨嚴、審理期拉長，核准數逐年回落，114 年為 4,920 人。同期澳門數字大致持平，顯示增幅幾乎全數來自香港。</p></div>
+    <div class="f"><h3><span class="yr">109–112 年</span>｜COVID-19 邊境管制與恢復往來</h3>
+      <p>109 年 2 月起兩岸航線大幅縮減、多數類別暫緩入境，大陸地區人民居留許可由 108 年 11,283 人降至 109–111 年的 5–6 千人。112 年恢復常態往來後回升至 16,034 人，其後兩年再度下行（114 年 8,358 人）。</p></div>
+    <div class="f"><h3><span class="yr">95→114 年</span>｜無戶籍國民長期縮減</h3>
+      <p>無戶籍國民（多為海外僑民）是唯一「定居多於居留」的類別，多數直接申請定居設籍。其規模長期萎縮：定居許可由 95 年 15,650 人降至 114 年 10,099 人，居留許可由 13,585 人降至 2,460 人。</p></div>
+    <div class="f"><h3><span class="yr">105→114 年</span>｜存量十年大致持平</h3>
+      <p>「居留中」的大陸配偶自 105 年底 105,332 人至 114 年底 107,917 人，十年變動不足 3%；累計總數增加約一成。持續上升者為「已定居」累計（121,490 → 146,883 人），該群體已取得戶籍、為我國國民。</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-h"><h2><span class="n">07</span>年度資料表</h2></div>
+  <div class="tbl-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th>年度</th>
+        <th>大陸 居留</th><th>大陸 定居</th>
+        <th>港澳 居留</th><th>港澳 定居</th>
+        <th>無戶籍 居留</th><th>無戶籍 定居</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="tbl-note">粗體＝該欄二十年間最高值。</p>
+</section>
+
+<footer>
+  資料來源：內政部移民署「大陸地區人民、港澳居民、無戶籍國民來臺居留、定居人數統計表」、「外籍配偶人數與大陸（含港澳）配偶人數按證件分」，依政府資料開放授權條款（OGDL 1.0）利用。<br>
+  居留＝居留許可人數；定居＝定居許可人數（取得戶籍）。95–104 年港澳為合計數，105 年起香港、澳門分列。存量統計自 76 年 1 月起累計、按現持證件分類。<br>
+  本頁由 GitHub Actions 每月自動更新（<span id="built">…</span> 重建）。原始碼與整理後 CSV：<a href="https://github.com/Shelly-awkward/InTaiwan">github.com/Shelly-awkward/InTaiwan</a>
+</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+
+const fmt = n => n == null ? '–' : n.toLocaleString('en-US');
+
+/* ---------- 資料整備 ---------- */
+const annualAll = DATA.annual.concat(DATA.annual_new.map(a => ({
+  year:a.year, ml_res:a.ml_res, ml_set:a.ml_set, hm_res:a.hm_res, hm_set:a.hm_set, nw_res:a.nw_res, nw_set:a.nw_set
+})));
+const M = DATA.monthly;
+const LY = M[M.length-1].year, LM = M[M.length-1].month;   // 最新逐月資料
+const partial = LM < 12;
+const latestStr = `${LY} 年 ${LM} 月`;
+document.querySelectorAll('.dyn-latest').forEach(e=>e.textContent = latestStr);
+document.getElementById('built').textContent = DATA.built || '';
+
+/* ---------- 摘要卡 ---------- */
+(function(){
+  const keys=[['ml','--s-ml','大陸地區人民'],['hm','--s-hm','港澳居民'],['nw','--s-nw','無戶籍國民']];
+  const sum=(y,k)=>M.filter(r=>r.year===y&&r.month<=LM).reduce((s,r)=>s+r[k],0);
+  document.getElementById('tiles').innerHTML = keys.map(([k,cv,name])=>{
+    const rows=[['res','居留許可'],['set','定居許可']].map(([t,lab])=>{
+      const cur=sum(LY,k+'_'+t), prev=sum(LY-1,k+'_'+t);
+      const pct=(cur-prev)/prev*100;
+      const cls=pct<0?'down':'up', sign=pct<0?'▼':'▲';
+      return `<div class="row"><span class="lab">${lab}</span><span class="val">${fmt(cur)}<small>人</small></span>
+        <span class="d ${cls}">${sign} ${Math.abs(pct).toFixed(1)}%</span></div>`;
+    }).join('');
+    return `<div class="tile"><div class="g"><span class="dot" style="background:var(${cv})"></span>${name}</div>${rows}</div>`;
+  }).join('');
+  document.getElementById('tiles-note').textContent =
+    `${LY} 年 1–${LM} 月累計，與 ${LY-1} 年同期比較。`;
+})();
+
+/* ---------- 通用折線圖 ---------- */
+function lineChart(mount, cfg){
+  const el = document.getElementById(mount);
+  const W = cfg.w||960, H = cfg.h||360, P = {t:26,r:cfg.pr||78,b:34,l:56};
+  const n = cfg.labels.length;
+  const pw = W-P.l-P.r, ph = H-P.t-P.b;
+  const X = i => P.l + (n===1?pw/2:i*pw/(n-1));
+  let ymax = 0;
+  cfg.series.forEach(s=>s.values.forEach(v=>{ if(v!=null&&v>ymax) ymax=v; }));
+  const step = niceStep(ymax/4);
+  ymax = Math.ceil(ymax/step)*step;
+  const Y = v => P.t + ph*(1-v/ymax);
+
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.aria||''}">`;
+  for(let v=0; v<=ymax+1e-9; v+=step){
+    g += `<line x1="${P.l}" y1="${Y(v)}" x2="${W-P.r}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text x="${P.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${yTick(v)}</text>`;
+  }
+  g += `<line x1="${P.l}" y1="${Y(0)}" x2="${W-P.r}" y2="${Y(0)}" stroke="var(--baseline)" stroke-width="1"/>`;
+  (cfg.xticks||cfg.labels.map((_,i)=>i)).forEach(i=>{
+    g += `<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${cfg.labels[i]}</text>`;
+  });
+  (cfg.annots||[]).forEach(a=>{
+    if(a.i<0) return;
+    g += `<g class="annot"><line x1="${X(a.i)}" y1="${P.t}" x2="${X(a.i)}" y2="${Y(0)}"/>`;
+    g += `<text x="${X(a.i)+5}" y="${P.t+11}">${a.label}</text></g>`;
+  });
+  cfg.series.forEach(s=>{
+    const pts = s.values.map((v,i)=>v==null?null:[X(i),Y(v)]);
+    let d='', dash='';
+    pts.forEach((p,i)=>{ if(!p) return; d += (d===''?'M':'L')+p[0].toFixed(1)+' '+p[1].toFixed(1); });
+    if(cfg.dashFrom!=null && cfg.dashFrom>=0){
+      const solid = pts.slice(0,cfg.dashFrom+1).filter(Boolean), dashed = pts.slice(cfg.dashFrom).filter(Boolean);
+      d = solid.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+      dash = dashed.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+    }
+    g += `<path d="${d}" fill="none" stroke="var(${s.cv})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(dash) g += `<path d="${dash}" fill="none" stroke="var(${s.cv})" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+    const li = lastIdx(s.values);
+    g += `<circle cx="${X(li)}" cy="${Y(s.values[li])}" r="3.5" fill="var(${s.cv})"/>`;
+    if(!cfg.noEndLabel){
+      g += `<text x="${X(li)+8}" y="${Y(s.values[li])+4}" font-size="11.5" font-weight="600" fill="var(--ink-2)">${s.name}</text>`;
+    }
+  });
+  g += `<line id="${mount}-vl" x1="0" y1="${P.t}" x2="0" y2="${Y(0)}" stroke="var(--baseline)" stroke-width="1" visibility="hidden"/>`;
+  cfg.series.forEach((s,si)=>{ g += `<circle id="${mount}-d${si}" r="4" fill="var(${s.cv})" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`; });
+  g += `<rect id="${mount}-ov" x="${P.l}" y="${P.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  g += `</svg>`;
+
+  el.classList.add('chart');
+  el.innerHTML = `<div class="legend">${cfg.series.map(s=>`<span class="it"><span class="sw" style="background:var(${s.cv})"></span>${s.name}</span>`).join('')}</div>${g}<div class="tip" id="${mount}-tip"></div>`;
+
+  const svg = el.querySelector('svg'), ov = el.querySelector(`#${CSS.escape(mount)}-ov`),
+        vl = el.querySelector(`#${CSS.escape(mount)}-vl`), tip = el.querySelector(`#${CSS.escape(mount)}-tip`);
+  function move(e){
+    const r = svg.getBoundingClientRect(), sx = W/r.width;
+    const mx = (e.clientX-r.left)*sx;
+    let i = Math.round((mx-P.l)/(pw/(n-1)));
+    i = Math.max(0, Math.min(n-1, i));
+    if(cfg.series.every(s=>s.values[i]==null)){ leave(); return; }
+    vl.setAttribute('x1',X(i)); vl.setAttribute('x2',X(i)); vl.setAttribute('visibility','visible');
+    cfg.series.forEach((s,si)=>{
+      const d = el.querySelector(`#${CSS.escape(mount)}-d${si}`);
+      if(s.values[i]==null){ d.setAttribute('visibility','hidden'); return; }
+      d.setAttribute('cx',X(i)); d.setAttribute('cy',Y(s.values[i])); d.setAttribute('visibility','visible');
+    });
+    tip.innerHTML = `<div class="t">${cfg.tipTitle(i)}</div>` + cfg.series.map(s=>
+      `<div class="r"><span class="dot" style="background:var(${s.cv})"></span>${s.name}<b>${fmt(s.values[i])}</b></div>`).join('');
+    tip.style.display='block';
+    const ew = el.getBoundingClientRect(), px = X(i)/sx;
+    const left = px + 14 + tip.offsetWidth > ew.width ? px - tip.offsetWidth - 14 : px + 14;
+    tip.style.left = left+'px';
+    tip.style.top = Math.max(28,(e.clientY-ew.top)-40)+'px';
+  }
+  function leave(){ vl.setAttribute('visibility','hidden'); tip.style.display='none';
+    cfg.series.forEach((s,si)=>el.querySelector(`#${CSS.escape(mount)}-d${si}`).setAttribute('visibility','hidden')); }
+  ov.addEventListener('pointermove',move);
+  ov.addEventListener('pointerleave',leave);
+}
+function lastIdx(a){ for(let i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return 0; }
+function niceStep(x){ const p=Math.pow(10,Math.floor(Math.log10(x))); const f=x/p;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function yTick(v){ return v>=10000 ? (v/10000)+'萬' : v.toLocaleString('en-US'); }
+
+/* ---------- 01/02 年度圖 ---------- */
+const yrs = annualAll.map(a=>a.year);
+const yrLabels = yrs.map(String);
+const yrTicks = yrs.map((y,i)=>y%5===0||y===yrs[yrs.length-1]?i:null).filter(v=>v!=null);
+const yrDash = partial ? yrs.indexOf(LY-1) : null;
+const yrTip = i => yrs[i]===LY && partial ? `${LY} 年（1–${LM} 月）` : yrs[i]+' 年';
+const SER = t => [
+  {name:'大陸地區人民', cv:'--s-ml', values:annualAll.map(a=>a['ml_'+t])},
+  {name:'港澳居民',     cv:'--s-hm', values:annualAll.map(a=>a['hm_'+t])},
+  {name:'無戶籍國民',   cv:'--s-nw', values:annualAll.map(a=>a['nw_'+t])},
+];
+lineChart('c-res',{labels:yrLabels,xticks:yrTicks,series:SER('res'),dashFrom:yrDash,
+  annots:[{i:yrs.indexOf(98),label:'98/8 修法(6年)'},{i:yrs.indexOf(109),label:'109 邊境管制'},{i:yrs.indexOf(112),label:'112 恢復往來'}],
+  tipTitle:yrTip, aria:'年度居留許可折線圖'});
+lineChart('c-set',{labels:yrLabels,xticks:yrTicks,series:SER('set'),dashFrom:yrDash,
+  annots:[{i:yrs.indexOf(98),label:'98/8 修法(6年)'},{i:yrs.indexOf(109),label:'109 邊境管制'}],
+  tipTitle:yrTip, aria:'年度定居許可折線圖'});
+
+/* ---------- 03 逐月圖 ---------- */
+const mTicks = M.map((r,i)=>r.month===1?i:null).filter(v=>v!=null);
+const mTickLabels = M.map(r=>r.month===1?String(r.year):'');
+function drawMonthly(t){
+  lineChart('c-mon',{
+    labels:M.map((r,i)=>mTickLabels[i]), xticks:mTicks,
+    series:[
+      {name:'大陸地區人民', cv:'--s-ml', values:M.map(r=>r['ml_'+t])},
+      {name:'港澳居民',     cv:'--s-hm', values:M.map(r=>r['hm_'+t])},
+      {name:'無戶籍國民',   cv:'--s-nw', values:M.map(r=>r['nw_'+t])},
+    ],
+    tipTitle:i=>M[i].year+' 年 '+M[i].month+' 月',
+    aria:'逐月'+(t==='res'?'居留':'定居')+'許可折線圖'});
+}
+drawMonthly('res');
+const bR=document.getElementById('btn-res'), bS=document.getElementById('btn-set');
+bR.onclick=()=>{ drawMonthly('res'); bR.setAttribute('aria-pressed','true'); bS.setAttribute('aria-pressed','false'); };
+bS.onclick=()=>{ drawMonthly('set'); bS.setAttribute('aria-pressed','true'); bR.setAttribute('aria-pressed','false'); };
+
+/* ---------- 04 香港 vs 澳門 ---------- */
+const AN = DATA.annual_new;
+const hkYrs = AN.map(a=>a.year);
+const hkTicks = hkYrs.map((y,i)=>i%2===0||y===hkYrs[hkYrs.length-1]?i:null).filter(v=>v!=null);
+['res','set'].forEach(t=>{
+  lineChart('c-hk-'+t,{w:480,h:280,pr:58,labels:hkYrs.map(String),xticks:hkTicks,
+    dashFrom:partial?hkYrs.indexOf(LY-1):null,
+    series:[
+      {name:'香港', cv:'--s-hk', values:AN.map(a=>a['hk_'+t])},
+      {name:'澳門', cv:'--s-mo', values:AN.map(a=>a['mo_'+t])},
+    ],
+    tipTitle:i=>hkYrs[i]===LY && partial ? `${LY} 年（1–${LM} 月）` : hkYrs[i]+' 年',
+    aria:'香港澳門年度'+(t==='res'?'居留':'定居')+'比較圖'});
+});
+
+/* ---------- 05 存量 ---------- */
+(function(){
+  const S = DATA.stock;
+  const latest = S[S.length-1], first = S[0];
+  const ymStr = r => { const y=Math.floor(r.ym/100), m=r.ym%100; return m===12 ? `${y} 年 12 月` : `${y} 年 ${m} 月`; };
+  document.querySelectorAll('.dyn-stock-latest').forEach(e=>e.textContent = ymStr(latest));
+  document.getElementById('hm-stock').textContent = fmt(latest.hm_total);
+
+  const tiles = [
+    ['累計陸配總數', latest.ml_total, '76 年 1 月起累計', '--st-2'],
+    ['已定居（入籍）', latest.ml_settle, '領定居證設戶籍，今為國民', '--st-3'],
+    ['居留中', latest.ml_resid, '持依親／長期居留證，可工作', '--st-2'],
+    ['團聚階段', latest.ml_union, '入出境許可證，未必常住', '--st-1'],
+  ];
+  document.getElementById('stock-tiles').innerHTML = tiles.map(([t,v,d,cv])=>
+    `<div class="tile"><div class="g"><span class="dot" style="background:var(${cv})"></span>${t}</div>
+     <div class="row"><span class="val">${fmt(v)}<small>人</small></span></div>
+     <div class="lab" style="margin-top:4px">${d}</div></div>`).join('');
+
+  const lab = S.map(r=>{ const y=Math.floor(r.ym/100), m=r.ym%100; return m===12?y+'年底':y+'/'+m; });
+  lineChart('c-stock',{labels:lab, pr:110,
+    series:[
+      {name:'已定居（累計）', cv:'--st-3', values:S.map(r=>r.ml_settle)},
+      {name:'居留中',         cv:'--st-2', values:S.map(r=>r.ml_resid)},
+      {name:'團聚階段',       cv:'--st-1', values:S.map(r=>r.ml_union)},
+    ],
+    tipTitle:i=>lab[i], aria:'陸配三階段存量折線圖'});
+
+  const pctT = ((latest.ml_total-first.ml_total)/first.ml_total*100).toFixed(0);
+  const pctR = ((latest.ml_resid-first.ml_resid)/first.ml_resid*100).toFixed(0);
+  document.getElementById('stock-narrative').innerHTML =
+    `<b>存量走勢：</b>「居留中」由 105 年底 ${fmt(first.ml_resid)} 人至 ${ymStr(latest)} ${fmt(latest.ml_resid)} 人（+${pctR}%），累計總數同期增加 ${pctT}%。`+
+    `持續上升的是「已定居」累計（${fmt(first.ml_settle)} → ${fmt(latest.ml_settle)} 人）；該群體已取得戶籍，統計上不再屬於居留人口。`+
+    `合計目前常住之大陸背景人口（居留中＋已定居）約 ${((latest.ml_resid+latest.ml_settle)/10000).toFixed(1)} 萬人。`;
+
+  document.querySelector('#tbl-stock tbody').innerHTML = S.map(r=>{
+    const y=Math.floor(r.ym/100), m=r.ym%100;
+    return `<tr><td>${m===12?y+'年底':y+'年'+m+'月'}</td><td>${fmt(r.ml_union)}</td><td>${fmt(r.ml_resid)}</td><td>${fmt(r.ml_settle)}</td><td>${fmt(r.ml_total)}</td></tr>`;
+  }).join('');
+})();
+
+/* ---------- 07 資料表 ---------- */
+(function(){
+  const cols=['ml_res','ml_set','hm_res','hm_set','nw_res','nw_set'];
+  const maxes={}; cols.forEach(c=>maxes[c]=Math.max(...annualAll.map(a=>a[c])));
+  document.querySelector('#tbl tbody').innerHTML = annualAll.map(a=>
+    `<tr><td>${a.year}${a.year===LY&&partial?` <span style="color:var(--muted)">(1–${LM}月)</span>`:''}</td>`+
+    cols.map(c=>`<td class="${a[c]===maxes[c]?'pk':''}">${fmt(a[c])}</td>`).join('')+'</tr>').join('');
+  if(partial) document.getElementById('tbl-note').textContent =
+    `粗體＝該欄本統計期間最高值。${LY} 年為 1–${LM} 月累計。`;
+})();
+</script>
